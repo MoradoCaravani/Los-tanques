@@ -12,6 +12,14 @@
 (function () {
   "use strict";
 
+  /* Si un enlace de "recuperar contraseña" de Supabase cae en la página
+     principal (pasa cuando Supabase usa la Site URL), se reenvía al
+     login del panel conservando los datos del enlace. */
+  if (/(type=recovery|error_code=|access_token=)/.test(location.hash) || /[?&]code=/.test(location.search)) {
+    location.replace("admin/index.html" + location.search + location.hash);
+    return;
+  }
+
   /* ---------------------------------------------------------
      DATOS DE PRUEBA (solo para el modo demo)
      Tomados del menú físico del local.

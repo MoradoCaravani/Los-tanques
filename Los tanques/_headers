@@ -1,0 +1,23 @@
+# =========================================================
+# Cabeceras de seguridad para Netlify (este archivo debe
+# quedar en la carpeta que publica Netlify: "Los tanques").
+# ---------------------------------------------------------
+# - Content-Security-Policy: el navegador solo carga scripts,
+#   estilos, fotos y conexiones de los sitios de esta lista.
+#   Si alguien lograra meter código en un texto, no se ejecuta.
+# - X-Frame-Options / frame-ancestors: nadie puede meter la
+#   página dentro de otra (evita engaños tipo "clickjacking").
+# - Si cambias de proyecto de Supabase, cambia la URL de abajo.
+# =========================================================
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://qehiptfifufvlkqisezr.supabase.co; connect-src 'self' https://qehiptfifufvlkqisezr.supabase.co wss://qehiptfifufvlkqisezr.supabase.co; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# El panel no debe aparecer en Google ni guardarse en caché
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

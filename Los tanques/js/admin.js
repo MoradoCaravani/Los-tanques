@@ -47,7 +47,8 @@
     if (!url || !String(url).trim()) return "";
     try {
       const u = new URL(url, location.href);
-      return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+      // blob: = vista previa local de una foto recién elegida
+      return (u.protocol === "https:" || u.protocol === "http:" || u.protocol === "blob:") ? u.href : "";
     } catch (e) { return ""; }
   }
 
@@ -79,6 +80,9 @@
     if (/failed to fetch|network|load failed/i.test(m)) return "Sin conexión a internet. Revisa tu red e inténtalo de nuevo.";
     if (/rate limit|too many/i.test(m)) return "Demasiados intentos. Espera un momento y vuelve a intentar.";
     if (/payload too large|exceeded the maximum/i.test(m)) return "La imagen es muy pesada.";
+    if (/row-level security|permission denied/i.test(m) || (err && err.code === "42501"))
+      return "Esta cuenta no tiene permiso para hacer cambios. Ingresa con la cuenta del administrador.";
+    if (err && err.code === "23514") return "Algún dato es muy largo o no es válido. Revisa el formulario.";
     if (/password should be/i.test(m)) return "La contraseña debe tener al menos 8 caracteres.";
     if (/new password should be different/i.test(m)) return "La contraseña nueva debe ser distinta a la anterior.";
     return "Ocurrió un error: " + m;
@@ -138,6 +142,8 @@
 
   // Se revisa ANTES de crear el cliente, porque el cliente limpia la URL
   const vieneDeRecuperacion = /type=recovery/.test(location.hash + location.search);
+  // Enlace vencido o ya usado: Supabase devuelve error_code en la URL
+  const errorEnlace = /error_code=|error=access_denied/.test(location.hash + location.search);
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -155,8 +161,13 @@
       if (primero) primero.focus();
     }
 
-    let modoRecuperacion = vieneDeRecuperacion;
+    let modoRecuperacion = vieneDeRecuperacion && !errorEnlace;
     if (modoRecuperacion) mostrar("#formNuevaClave");
+    if (errorEnlace) {
+      history.replaceState(null, "", location.pathname);
+      mostrar("#formRecuperar");
+      aviso("El enlace venció o ya se usó. Pide uno nuevo aquí.", "error");
+    }
 
     sb.auth.onAuthStateChange((evento) => {
       if (evento === "PASSWORD_RECOVERY") {
@@ -201,12 +212,16 @@
       const btn = $("#btnRecuperar");
       btn.disabled = true; btn.textContent = "Enviando…";
       const { error } = await sb.auth.resetPasswordForEmail(correo, {
-        redirectTo: location.origin + location.pathname   // vuelve a esta misma página
+        // Siempre vuelve a /admin/index.html (aunque se haya entrado por /admin/).
+        // Esta URL debe estar en Supabase → Authentication → URL Configuration.
+        redirectTo: new URL("index.html", location.href).href
       });
       btn.disabled = false; btn.textContent = "Enviar enlace";
 
-      if (error) return aviso(mensajeError(error), "error");
-      aviso("Listo. Revisa tu correo (también la carpeta de spam).", "exito");
+      // Por seguridad no se dice si el correo existe o no
+      if (error && !/rate|limit|seconds/i.test(error.message || "")) return aviso(mensajeError(error), "error");
+      if (error) return aviso("Ya se envió un enlace hace poco. Espera unos minutos y vuelve a intentar.", "error");
+      aviso("Si el correo es del administrador, te llegará un enlace. Revisa también spam.", "exito");
       mostrar("#formLogin");
     });
 
@@ -217,6 +232,13 @@
       const c2 = $("#nuevaClave2").value;
       if (c1.length < 8) return aviso("La contraseña debe tener al menos 8 caracteres.", "error");
       if (c1 !== c2) return aviso("Las contraseñas no coinciden.", "error");
+
+      // El enlace del correo crea una sesión temporal; sin ella no se puede cambiar
+      const { data: ses } = await sb.auth.getSession();
+      if (!ses.session) {
+        mostrar("#formRecuperar");
+        return aviso("El enlace venció o ya se usó. Pide uno nuevo.", "error");
+      }
 
       const btn = $("#btnGuardarClave");
       btn.disabled = true; btn.textContent = "Guardando…";
