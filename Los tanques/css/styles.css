@@ -477,7 +477,13 @@ a.tarjeta-red--info:hover { border-color: var(--acento); }
 .pie__logo { width: 160px; height: auto; margin: 0 auto 1rem; opacity: .9; }
 .pie__legal { color: var(--suave); font-size: .85rem; margin-top: .35rem; }
 /* El © del pie lleva al panel administrador (discreto, sin subrayado) */
-.pie__admin { color: inherit; text-decoration: none; padding: .4rem; margin: -.4rem; }
+/* El © es el acceso al panel: área de toque grande y por encima del texto vecino */
+.pie__admin {
+  position: relative; z-index: 2; display: inline-block;
+  color: inherit; text-decoration: none; font-size: 1.15em;
+  min-width: 44px; min-height: 44px; line-height: 44px; text-align: center;
+  margin: -12px -6px; touch-action: manipulation;
+}
 .pie__admin:hover { color: var(--acento); }
 
 /* ---------- Animación al aparecer ---------- */

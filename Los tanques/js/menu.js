@@ -162,10 +162,12 @@
     return n;
   }
 
+  /* Se usa api.whatsapp.com/send y no wa.me: wa.me hace una redirección
+     que en algunos celulares daña los emojis y los muestra como "�". */
   function enlaceWhatsapp(numero, mensaje) {
     const n = numeroWhatsapp(numero);
     if (!n) return "";
-    return "https://wa.me/" + n + (mensaje ? "?text=" + encodeURIComponent(mensaje) : "");
+    return "https://api.whatsapp.com/send?phone=" + n + (mensaje ? "&text=" + encodeURIComponent(mensaje) : "");
   }
 
   /** 3123810565 → "312 381 0565" */
