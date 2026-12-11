@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ingresar | Panel Los Tanques</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d0d0d">
+  <link rel="icon" type="image/png" href="../img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="pagina-login" data-pagina="login">
+
+  <main class="login">
+    <picture>
+      <source srcset="../img/logo.webp" type="image/webp">
+      <img src="../img/logo.png" alt="Los Tanques Grill's" class="login__logo" width="220" height="134">
+    </picture>
+
+    <!-- 1. Ingresar -->
+    <form class="tarjeta login__caja" id="formLogin" novalidate>
+      <h1>Panel administrador</h1>
+      <p class="ayuda">Ingresa con el correo y la contraseña del administrador.</p>
+
+      <label class="campo">
+        <span>Correo</span>
+        <input type="email" id="correo" autocomplete="username" required inputmode="email">
+      </label>
+      <label class="campo">
+        <span>Contraseña</span>
+        <div class="campo__clave">
+          <input type="password" id="clave" autocomplete="current-password" required>
+          <button type="button" class="ver-clave" data-ver="clave" aria-label="Mostrar contraseña">👁</button>
+        </div>
+      </label>
+
+      <button type="submit" class="btn btn--primario btn--bloque" id="btnEntrar">Entrar</button>
+      <button type="button" class="enlace" id="irRecuperar">¿Olvidaste tu contraseña?</button>
+    </form>
+
+    <!-- 2. Recuperar contraseña (envía un correo) -->
+    <form class="tarjeta login__caja" id="formRecuperar" novalidate hidden>
+      <h1>Recuperar contraseña</h1>
+      <p class="ayuda">Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
+      <label class="campo">
+        <span>Correo</span>
+        <input type="email" id="correoRecuperar" autocomplete="username" required inputmode="email">
+      </label>
+      <button type="submit" class="btn btn--primario btn--bloque" id="btnRecuperar">Enviar enlace</button>
+      <button type="button" class="enlace" id="volverLogin">← Volver a ingresar</button>
+    </form>
+
+    <!-- 3. Nueva contraseña (cuando se abre el enlace del correo) -->
+    <form class="tarjeta login__caja" id="formNuevaClave" novalidate hidden>
+      <h1>Nueva contraseña</h1>
+      <p class="ayuda">Escribe tu nueva contraseña (mínimo 8 caracteres).</p>
+      <label class="campo">
+        <span>Nueva contraseña</span>
+        <div class="campo__clave">
+          <input type="password" id="nuevaClave" autocomplete="new-password" minlength="8" required>
+          <button type="button" class="ver-clave" data-ver="nuevaClave" aria-label="Mostrar contraseña">👁</button>
+        </div>
+      </label>
+      <label class="campo">
+        <span>Repite la contraseña</span>
+        <input type="password" id="nuevaClave2" autocomplete="new-password" minlength="8" required>
+      </label>
+      <button type="submit" class="btn btn--primario btn--bloque" id="btnGuardarClave">Guardar contraseña</button>
+    </form>
+
+    <a href="../index.html" class="enlace enlace--claro">← Ver el menú público</a>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
