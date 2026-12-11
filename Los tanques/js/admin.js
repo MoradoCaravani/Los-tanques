@@ -246,6 +246,10 @@
       btn.disabled = false; btn.textContent = "Guardar contraseña";
 
       if (error) return aviso(mensajeError(error), "error");
+      // Cierra la sesión en todos los OTROS dispositivos (la de este se mantiene).
+      // Nota: un dispositivo ya abierto puede seguir hasta 1 hora como máximo,
+      // que es lo que dura el permiso de acceso que ya tenía.
+      await sb.auth.signOut({ scope: "others" });
       aviso("Contraseña actualizada ✔", "exito");
       setTimeout(() => location.replace("panel.html"), 900);
     });
@@ -258,6 +262,14 @@
     // 1. Proteger la página: sin sesión → al login
     const { data } = await sb.auth.getSession();
     if (!data.session) {
+      location.replace("index.html");
+      return;
+    }
+    // Confirma con Supabase que la sesión sigue viva (si se cambió la
+    // contraseña en otro dispositivo, esta sesión ya fue cerrada).
+    const { error: errUsuario } = await sb.auth.getUser();
+    if (errUsuario && !/failed to fetch|network|load failed/i.test(errUsuario.message || "")) {
+      await sb.auth.signOut({ scope: "local" });
       location.replace("index.html");
       return;
     }
