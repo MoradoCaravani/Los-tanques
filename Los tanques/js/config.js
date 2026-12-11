@@ -1,13 +1,17 @@
 /* =========================================================
    CONFIGURACIÓN DE SUPABASE
    ---------------------------------------------------------
-   Copia estos dos valores desde Supabase:
-   Project Settings → API → Project URL y "anon public" key.
+   Supabase → Project Settings → API Keys:
+     - SUPABASE_URL: https://<ID-del-proyecto>.supabase.co
+     - SUPABASE_ANON_KEY: la "Publishable key" (sb_publishable_...)
+       o, en "Legacy API Keys", la "anon public" (eyJ...).
 
-   ⚠️ Usa SOLO la anon key. NUNCA pongas aquí la service_role key.
+   ⚠️ NUNCA pongas aquí la "Secret key" (sb_secret_...) ni la
+   "service_role": esas dan control total de la base de datos
+   y Supabase las bloquea en el navegador.
 
-   Mientras estén vacíos, el menú se muestra en MODO DEMO
-   con productos de prueba (no se conecta a ninguna base de datos).
+   Si los dos valores quedan vacíos, el menú se muestra en
+   MODO DEMO con productos de prueba.
    ========================================================= */
 
 const SUPABASE_URL = "https://qehiptfifufvlkqisezr.supabase.co";
